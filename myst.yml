@@ -17,6 +17,7 @@ project:
         - file: access/vscode-remote-ssh.md
         - file: access/remote-desktop.md
         - file: access/X11.md
+        - file: access/remote-files.md
         - file: access/copying-files.md
           children:
             - file: access/copying-files/sftp-scp.md
