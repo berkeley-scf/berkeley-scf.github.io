@@ -114,36 +114,56 @@ sbatch --partition=yss,jsteinhardt,binyu --gpus=A100:1 job.sh
 (tiered-qos)=
 ### Tiered priority and preemption (QoS)
 
-In some research group partitions, there are multiple tiers of priority access
-available through the `preemptive_high` and `preemptive` Slurm QoS. 
+In some research group partitions there are two tiers of priority,
+implemented as Slurm QoS:
 
-In some research groups, all group members have access to both QoS 
+| Priority | QoS | Can preempt | Can be preempted by |
+| -------- | --- | ----------- | ------------------- |
+| Highest  | `preemptive_high` or `preemptive_high_<PI>` | `preemptive` and non-group jobs | nobody |
+| Middle   | `preemptive` | non-group jobs | `preemptive_high*` |
+| Lowest   | `normal` (non-group members) | nothing | both of the above |
+
+Jobs in the highest tier are never preempted. Jobs are only preempted
+when there are not enough resources for a higher-priority job, and
+preempted jobs are requeued.
+
+In some research groups, all group members have access to both tiers,
 and in other groups some group members can only use `preemptive`.
 By default, jobs will run under the highest priority QoS available
-to a user.
+to a user. To see which QoS you have access to:
 
-Jobs submitted to `preemptive_high` and `preemptive` can preempt
-jobs running by non-group members if there are not enough resources to run
-the submitted job. In turn, jobs submitted to `preemptive_high` can preempt jobs running
-in `preemptive`. 
+```{code} shell
+sacctmgr show assoc user=$USER format=partition,qos%60
+```
 
-Users of  `preemptive_high` can use at most 8  GPUs at a time in the `preemptive_high` QoS. 
-Additional jobs will be queued. 
-Such users can also submit to the `preemptive` QoS,
-(which has  no limit on the number of GPUs used, apart from hardware
-availability), using submission syntax like this:
+(tiered-qos-limits)=
+#### GPU limits in the highest tier
+
+The highest tier is capped to correspond to the number of GPUs purchased
+by each group. Jobs that would exceed the cap are queued, not rejected.
+
+- **`preemptive_high`** (`jsteinhardt`, `songmei`, and `yss` partitions):
+  each user can use at most 8 GPUs at a time. A job waiting on this limit
+  shows the reason `QOSMaxGRESPerUser`.
+- **`preemptive_high_<PI>`** (`berkeleynlp` partition): the limit is
+  shared by *all* members of the PI's group combined, not applied per user.
+  A job waiting on this limit shows the reason `QOSGrpGRES`.
+
+| QoS | Max GPUs (shared by group) |
+| --- | -------------------------- |
+| `preemptive_high_sewonm` | 8 |
+| `preemptive_high_suhr` | 4 |
+| `preemptive_high_emmapierson` | 4 |
+| `preemptive_high_lijiechen` | 4 |
+| `preemptive_high_serinac` | 4 |
+
+To use more GPUs than your highest-tier limit, submit to the `preemptive`
+QoS, which has no limit on the number of GPUs (apart from hardware
+availability) but whose jobs can be preempted by highest-tier jobs:
 
 ```{code} shell
 sbatch -p jsteinhardt -q preemptive --gpus=1 job.sh
 ```
-
-Note that for users of the `berkeleynlp` partition, all users affiliated
-with a given PI and with access to high preemption can use a maximum number of GPUs at a time, corresponding to to the number of GPUs purchased by each PI.
-
-| PI         | Max GPUs per Group |
-| ---------- | ------------------ |
-| Sewon Min  | 8                  |
-| All others | 4                  |
 
 ### CPUs per task
 
@@ -305,16 +325,22 @@ fast GPU-to-GPU transfer between all pairs of GPUs.
 
 ### Berkeley NLP Group
 
-Some group members have access to [tiered preemption](#tiered-qos).
+Some group members have access to [tiered preemption](#tiered-qos)
+through a PI-specific QoS (e.g., `preemptive_high_sewonm`). The GPU
+limit for each of these QoS is shared by everyone in that PI's group;
+see the [table of limits](#tiered-qos-limits).
 
-Note that for this group, there are PI-specific `preemptive_high`
-QoS. Users who have access to high preemption will actually be
-using QoS named `preemptive_high_sewonm`, `preemptive_high_suhr`,
-`preemptive_high_emmapierson`, and `preemptive_high_lijiechen`.
-Usage of each of these QoS is limited to 4 GPUs at a time (across all group members within a QoS), 
-corresponding to the number of GPUs purchased by each GPU. 
-Additional jobs will be queued, and Slurm will report `QoSGrpGRES`
-as the 'reason' for such a job being queued.
+For example, a member of the `preemptive_high_sewonm` group can run a
+single 8-GPU job that will not be preempted, provided no one else in
+the group is currently using GPUs under `preemptive_high_sewonm`:
+
+```{code} shell
+sbatch -p berkeleynlp --nodes=1 --gpus=8 job.sh
+```
+
+`horton` and `thidwick` each have 8 H200 GPUs, so an 8-GPU single-node
+job will run on one of those. (`--nodes=1` prevents Slurm from splitting
+the job across nodes.)
 
 #### Large local disks (and avoiding latency issues)
 
