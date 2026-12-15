@@ -4,6 +4,26 @@
 
 /* https://brand.berkeley.edu/visual-identity/colors/ */
 
+/* ================================
+   BUTTONS
+   ================================ */
+
+/* Background of {button} links (and other theme elements that use the
+   primary color). The theme default, #3b82f6, gives white button text a
+   contrast of only 3.7:1, below the 4.5:1 that WCAG AA requires. */
+:root {
+  --myst-color-primary: #002676;        /* Berkeley Blue: 13.7:1 with white */
+  --myst-color-primary-hover: #010133;  /* Blue Dark (Berkeley Navy) */
+}
+
+/* In dark mode, Berkeley Blue barely stands out from the dark page
+   background, so use a lighter brand blue that still keeps white text
+   readable. */
+html.dark {
+  --myst-color-primary: #004AAE;        /* Blue Medium: 8.1:1 with white */
+  --myst-color-primary-hover: #002676;  /* Berkeley Blue */
+}
+
 .center-button-container {
   text-align: center;
 }
