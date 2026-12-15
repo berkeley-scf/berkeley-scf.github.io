@@ -8,6 +8,8 @@ on:
     branches: [main]
 env:
   BASE_URL: ''
+  # The site's public address, used by the steps below.
+  SITE_URL: https://computing.stat.berkeley.edu
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -44,8 +46,26 @@ jobs:
         run: myst build --html
       - name: Inject Siteimprove analytics
         run: node inject-siteimprove.js
+      # Work around a MyST bug: the static build writes the placeholder host
+      # http://pre.render into sitemap.xml and robots.txt instead of the
+      # site's address (https://github.com/jupyter-book/mystmd/issues/2695).
+      # This step fails once MyST stops doing that, as a reminder to remove it.
+      - name: Fix site address in sitemap.xml and robots.txt
+        run: |
+          for f in _build/html/sitemap.xml _build/html/robots.txt; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f was not generated. Check the MyST build."
+              exit 1
+            fi
+            if ! grep -q 'http://pre\.render' "$f"; then
+              echo "::error::$f no longer contains http://pre.render, so MyST may have fixed https://github.com/jupyter-book/mystmd/issues/2695. Check that $f uses $SITE_URL and remove this step from deploy.yml."
+              exit 1
+            fi
+            sed -i "s|http://pre\.render|$SITE_URL|g" "$f"
+            echo "Replaced http://pre.render with $SITE_URL in $f"
+          done
       - name: Generate motd feed
-        run: ./myst-plugin-driver.mjs --file motd.md --directive listing --type rss --rssBaseUrl https://computing.stat.berkeley.edu > ./_build/html/motd.rss
+        run: ./myst-plugin-driver.mjs --file motd.md --directive listing --type rss --rssBaseUrl "$SITE_URL" > ./_build/html/motd.rss
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
