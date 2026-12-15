@@ -14,9 +14,8 @@ The first step in deciding how to save plots is to decide on the output
 format that you want to use. The following table lists some of the
 available formats, along with guidance as to when they may be useful.
 
-|            |                |                                                          |
-|------------|----------------|----------------------------------------------------------|
 | Format     | Driver         | Notes                                                    |
+|------------|----------------|----------------------------------------------------------|
 | JPG        | `jpeg`         | Can be used anywhere, but doesn't resize                 |
 | PNG        | `png`          | Can be used anywhere, but doesn't resize                 |
 | WMF        | `win.metafile` | Windows only; best choice with Word; easily resizable    |
