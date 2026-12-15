@@ -99,8 +99,6 @@ site:
     analytics_google: G-X1NED2KST9
     style: _static/custom.css
     folders: true
-  domains:
-    - computing.stat.berkeley.edu
 
   parts:
     footer: footer.md
