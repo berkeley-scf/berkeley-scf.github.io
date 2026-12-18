@@ -10,8 +10,8 @@ broadly supported services.
 GitHub offers unlimited private repositories with up to three
 collaborators per repository for free.
 
-If instructors want students to use github.com as part of their
-coursework, students will need to have or create their own github.com
+If instructors want students to use `github.com` as part of their
+coursework, students will need to have or create their own `github.com`
 account.
 
 ## `github.berkeley.edu`
